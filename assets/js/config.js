@@ -13,8 +13,8 @@ window.RUBIE = {
     phoneIntl: "447455353194",
     email: "rubienailshdltd181120@gmail.com",
     address: "125 High Street, Porthmadog, LL49 9HA",
-    instagram: "https://www.instagram.com/rubie.nails_porthmadog/",
-    facebook: "https://www.facebook.com/search/top?q=Rubie%20Nails%20Porthmadog",
+    instagram: "https://www.instagram.com/rubie.nails_porthmadog",
+    facebook: "https://www.facebook.com/profile.php?id=61566931203139",
     maps: "https://www.google.com/maps/search/?api=1&query=Rubie+Nails+125+High+Street+Porthmadog+LL49+9HA",
   },
 
