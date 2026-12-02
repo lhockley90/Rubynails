@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pay Rubie Nails</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf6f7">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <style>
+    .pay-amount { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 2rem + 3vw, 3.6rem); letter-spacing: -0.03em; line-height: 1; }
+    .amount-field { position: relative; }
+    .amount-field span { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-family: var(--display); font-size: 1.5rem; color: var(--muted); }
+    .amount-field .input { padding-left: 44px; font-family: var(--display); font-size: 1.6rem; min-height: 68px; }
+    .summary { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--plum); }
+    .summary li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--ice); }
+    .summary span { color: var(--muted); }
+    .ok-mark { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #1f9d63; color: #fff; font-size: 1.6rem; font-weight: 800; }
+    .demo-note { color: #8a5a00; background: #fff4d6; padding: 10px 14px; border-radius: 12px; }
+    .pay-trust { color: var(--muted); font-size: .9rem; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="preview-bar" id="previewBar" hidden>
+    Preview site built for Rubie Nails by AiEngineered.
+  </div>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main">
+      <a class="brand" href="/" aria-label="Rubie Nails home">
+        <img src="/assets/img/logo-160.png" alt="" width="44" height="44">
+        <span>Rubie Nails</span>
+      </a>
+      <a class="btn btn-ghost" href="/">Back to site</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="wrap">
+      <div class="page-card">
+        <div class="club-card" id="view" aria-live="polite">
+          <p>Loading…</p>
+        </div>
+        <p class="pay-trust">Card payments are handled by Stripe. Rubie Nails never sees your card details. Apple Pay and Google Pay work too.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/pay.js"></script>
+</body>
+</html>

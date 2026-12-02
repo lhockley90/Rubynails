@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Salon dashboard | Rubie Nails</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#26131f">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rubie CRM">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <div class="nav wrap">
+      <a class="brand" href="/admin/">
+        <img src="/assets/img/logo-160.png" alt="" width="40" height="40">
+        <span>Rubie Nails<small>Salon dashboard</small></span>
+      </a>
+      <span class="sync-time" id="syncTime"></span>
+      <button class="btn btn-sm" id="refreshBtn" type="button" hidden>Refresh</button>
+      <button class="btn btn-sm" id="signOutBtn" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <!-- Sign in -->
+  <section class="login" id="loginView" hidden>
+    <div class="club-card">
+      <form class="form" id="loginForm">
+        <h1 class="h2">Salon login</h1>
+        <p class="muted" style="margin:0">Bookings, clients, deposits and offers in one place.</p>
+        <div class="field"><label for="lEmail">Email</label><input class="input" id="lEmail" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="lPass">Password</label><input class="input" id="lPass" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" type="submit" id="lBtn">Sign in</button>
+        <p class="form-msg" id="lMsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <main class="wrap" id="appView" hidden>
+    <div class="kpis">
+      <button class="kpi" data-go="requests" type="button"><b id="kNew">0</b><span>New requests</span></button>
+      <button class="kpi" data-go="requests" type="button"><b id="kDue">0</b><span>Deposits due</span></button>
+      <button class="kpi" data-go="clients" data-filter="club" type="button"><b id="kClub">0</b><span>Rubie Club members</span></button>
+      <button class="kpi" data-go="clients" data-filter="birthday" type="button"><b id="kBday">0</b><span>Birthdays this month</span></button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab" role="tab" aria-selected="true" data-tab="requests">Requests<span class="count" id="tNew" hidden></span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="clients">Clients</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="payments">Payments</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="offers">Send offers</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Requests -->
+    <section class="panel" id="p-requests" role="tabpanel">
+      <div class="toolbar">
+        <div class="filters" id="reqFilters">
+          <button class="filter" data-f="new" aria-pressed="true" type="button">Needs a reply</button>
+          <button class="filter" data-f="upcoming" aria-pressed="false" type="button">Confirmed</button>
+          <button class="filter" data-f="club" aria-pressed="false" type="button">Club sign-ups</button>
+          <button class="filter" data-f="all" aria-pressed="false" type="button">All</button>
+        </div>
+      </div>
+      <div class="list" id="reqList"></div>
+    </section>
+
+    <!-- Clients -->
+    <section class="panel" id="p-clients" role="tabpanel" hidden>
+      <div class="toolbar">
+        <input class="input" id="cSearch" type="search" placeholder="Search name, phone, email or tag" aria-label="Search clients">
+        <button class="btn btn-primary" id="addClientBtn" type="button">Add client</button>
+      </div>
+      <div class="toolbar">
+        <div class="filters" id="cliFilters">
+          <button class="filter" data-f="all" aria-pressed="true" type="button">All</button>
+          <button class="filter" data-f="new" aria-pressed="false" type="button">New</button>
+          <button class="filter" data-f="club" aria-pressed="false" type="button">Club</button>
+          <button class="filter" data-f="regular" aria-pressed="false" type="button">Regulars</button>
+          <button class="filter" data-f="lapsed" aria-pressed="false" type="button">Not seen 8+ weeks</button>
+          <button class="filter" data-f="birthday" aria-pressed="false" type="button">Birthday this month</button>
+        </div>
+      </div>
+      <div class="list" id="cliList"></div>
+    </section>
+
+    <!-- Payments -->
+    <section class="panel" id="p-payments" role="tabpanel" hidden>
+      <div class="money-row" style="margin-bottom:14px">
+        <div class="kpi"><b id="mMonth">£0</b><span>Taken by card this month</span></div>
+        <div class="kpi"><b id="mDeposits">£0</b><span>Deposits this month</span></div>
+        <div class="kpi"><b id="mPending">0</b><span>Payments started, not finished</span></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="card">
+          <h2>Card payments</h2>
+          <p id="payMode" class="muted">Checking…</p>
+          <div class="item-actions">
+            <button class="btn btn-quiet btn-sm" id="syncBtn" type="button">Check Stripe for new payments</button>
+          </div>
+        </div>
+        <div class="card" id="qrPrint">
+          <h2>Counter QR code</h2>
+          <p class="muted">Print this for the counter. Clients scan it, type the amount and pay by card, Apple Pay or Google Pay. No card machine needed.</p>
+          <div class="qr" id="qrBox"></div>
+          <p><strong>Scan to pay Rubie Nails</strong></p>
+          <div class="item-actions">
+            <button class="btn btn-quiet btn-sm" id="printQr" type="button">Print QR</button>
+            <a class="btn btn-quiet btn-sm" id="payPageLink" href="/pay/" target="_blank">Open pay page</a>
+          </div>
+        </div>
+      </div>
+      <div class="list" id="payList"></div>
+    </section>
+
+    <!-- Offers -->
+    <section class="panel" id="p-offers" role="tabpanel" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Write your offer</h2>
+          <div class="field">
+            <label for="oAudience">Send to</label>
+            <select class="input" id="oAudience">
+              <option value="club">All Rubie Club members</option>
+              <option value="birthday">Club members with a birthday this month</option>
+              <option value="lapsed">Club members not seen in 8+ weeks</option>
+              <option value="regular">Club regulars</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="oTemplate">Start from</label>
+            <select class="input" id="oTemplate">
+              <option value="quiet">Spare chairs tomorrow</option>
+              <option value="birthday">Birthday month treat</option>
+              <option value="miss">We miss you</option>
+              <option value="new">New designs in</option>
+              <option value="blank">Blank message</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="oText">Message <small class="muted">({name} becomes each client's first name)</small></label>
+            <textarea class="input" id="oText" rows="6" style="min-height:150px"></textarea>
+          </div>
+          <p class="muted small" style="margin:0">Only clients who ticked "send me offers" are included. Every message should tell them how to stop, for example "Reply STOP to opt out".</p>
+        </div>
+        <div class="card">
+          <h2 id="oCount">0 people</h2>
+          <div class="item-actions">
+            <a class="btn btn-primary btn-sm" id="oEmail" href="#">Email everyone (BCC)</a>
+            <button class="btn btn-quiet btn-sm" id="oCopy" type="button">Copy email addresses</button>
+          </div>
+          <p class="muted small">Text or WhatsApp one by one. Each message is personalised and opens ready to send.</p>
+          <div class="recipients" id="oList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="panel" id="p-settings" role="tabpanel" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Services and deposits</h2>
+          <p class="muted">Set the deposit taken when someone books online. Set it to 0 for no deposit.</p>
+          <table class="svc-table"><thead><tr><th>Service</th><th>Deposit (£)</th><th>Show</th></tr></thead><tbody id="svcRows"></tbody></table>
+          <div class="item-actions"><button class="btn btn-primary btn-sm" id="svcSave" type="button">Save deposits</button></div>
+        </div>
+        <div class="card">
+          <h2>Data</h2>
+          <div class="item-actions">
+            <button class="btn btn-quiet btn-sm" id="exportCsv" type="button">Download clients (CSV)</button>
+            <button class="btn btn-danger btn-sm" id="clearSamples" type="button">Remove sample data</button>
+          </div>
+          <p class="muted small" id="sampleNote"></p>
+          <h2 style="margin-top:10px">Change password</h2>
+          <form class="form" id="pwForm" style="gap:12px">
+            <div class="field"><label for="pw1">New password</label><input class="input" id="pw1" type="password" minlength="10" autocomplete="new-password" required></div>
+            <button class="btn btn-quiet btn-sm" type="submit">Update password</button>
+            <p class="form-msg" id="pwMsg" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Client sheet -->
+  <dialog class="sheet" id="clientSheet" aria-labelledby="sheetTitle">
+    <form method="dialog" id="clientForm">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Client</h2>
+        <button class="close-x" value="cancel" formnovalidate aria-label="Close">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="field"><label for="fName">Name</label><input class="input" id="fName" required maxlength="80"></div>
+        <div class="grid-2" style="gap:10px">
+          <div class="field"><label for="fPhone">Mobile</label><input class="input" id="fPhone" type="tel"></div>
+          <div class="field"><label for="fEmail">Email</label><input class="input" id="fEmail" type="email"></div>
+        </div>
+        <div class="grid-2" style="gap:10px">
+          <div class="field"><label for="fStatus">Status</label>
+            <select class="input" id="fStatus">
+              <option value="new">New</option><option value="contacted">Contacted</option><option value="booked">Booked</option>
+              <option value="regular">Regular</option><option value="lapsed">Lapsed</option><option value="archived">Archived</option>
+            </select>
+          </div>
+          <div class="field"><label for="fBday">Birthday month</label><select class="input" id="fBday"></select></div>
+        </div>
+        <div class="field"><label for="fTags">Tags <small class="muted">(comma separated)</small></label><input class="input" id="fTags" placeholder="BIAB, prefers Saturdays"></div>
+        <div class="field"><label for="fNotes">Notes</label><textarea class="input" id="fNotes" rows="3" maxlength="2000" placeholder="Shape, colours, allergies to products, anything useful"></textarea></div>
+        <label class="check"><input type="checkbox" id="fOptin"><span><strong>Happy to receive offers</strong> (Rubie Club)</span></label>
+        <p class="muted small" id="fVisits" style="margin:0"></p>
+        <div class="item-actions" id="fActions"></div>
+        <ul class="history" id="fHistory"></ul>
+        <div class="item-actions" style="justify-content:space-between">
+          <button class="btn btn-primary" type="button" id="fSave">Save client</button>
+          <button class="btn btn-danger btn-sm" type="button" id="fDelete">Delete client</button>
+        </div>
+        <p class="form-msg" id="fMsg" role="status"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>
